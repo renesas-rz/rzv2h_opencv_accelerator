@@ -20,7 +20,7 @@ RZ/V2H
 
 ## Related Documents
 [Renesas RZ/V AI Web](https://renesas-rz.github.io/rzv_ai_sdk/latest/)  
-[RZ/V2H User's Manual: Hardware (R01UH1072)](https://renesas.com/rzv2h)  
+[RZ/V2H User's Manual: Hardware (R01UH1032)](https://renesas.com/rzv2h)  
 
 ## Installation  
 This version of the OpenCV Accelerator is included in the RZ/V2H AI SDK v8.00.  
@@ -45,7 +45,7 @@ OpenCV Accelerator (referred to below as OpenCVA) can perform OpenCV functions u
 
 If DRP is [enabled](#51-oca_activate) and the parameters of OpenCV meet the [conditions](#4-opencva-api-specification-and-condition-for-using-drp), OpenCV is executed using DRP. If DRP is disabled or the parameters do not match, then OpenCV is executed using CPU. If the DRP is used, OpenCV will be executed at high performance. The performance depends on the parameters.    
 
-The output OpenCVA using DRP is almost identical to output OpenCV using CPU, but not exactly the same. Much of this difference is due to the accuracy of in the DRP's arithmetic unit, and some is due to differences in algorithms.
+The output OpenCVA using DRP is almost identical to output OpenCV using CPU, but not exactly the same. Much of this difference is due to the accuracy of the DRP's arithmetic unit, and some is due to differences in algorithms.
 
 <br><span style="color: red; ">
 **DRP is also used for video decoding function of Video Codec Library, however since DRP is a common HW resource, OpenCVA and video decoding function cannot be used at the same time.  
@@ -60,7 +60,7 @@ None.
 ## 2.1. OpenCV Version  
 OpenCVA is based on as follows version of OpenCV.  
 **OpenCV 4.9.0**  
-For datails, please see [OpenCV Document](https://docs.opencv.org/4.9.0/index.html)  
+For details, please see [OpenCV Document](https://docs.opencv.org/4.9.0/index.html)  
 
 ## 2.2. How to use
 You can use OpenCVA same as OpenCV as usual and you do not need to consider of OpenCVA architecture. OpenCVA is automatically executed by DRP as follows if it matches the conditions under which DRP can be used. For the DRP using conditions, see [Chapter 4](#4-opencva-api-specification-and-condition-for-using-drp).  
@@ -81,13 +81,13 @@ The following table lists the OpenCV functions that can be executed using DRP in
 | [4.4. GaussianBlur](#44-gaussianblur) | Gaussian filter process. |
 | [4.5. dilate](#45-dilate) | Areas of bright regions grow. |
 | [4.6. erode](#46-erode) | Areas of dark regions grow. |
-| [4.7. morphologyEX](#47-morphologyex) | Combination of dilate and erode. |
+| [4.7. morphologyEx](#47-morphologyex) | Combination of dilate and erode. |
 | [4.8. filter2D](#48-filter2d) | Image convolving. |
 | [4.9. Sobel](#49-sobel) | Extracting image edges. |
 | [4.10. adaptiveThreshold](#410-adaptivethreshold) | Transforms a grayscale image to a binary image according to the formulae. |
 | [4.11. matchTemplate](#411-matchtemplate) | Compares a template against overlapped image regions. |
-| [4.12. wrapAffine](#412-wrapaffine) | Transforms the source image using the 2x3 matrix. |
-| [4.13. wrapPerspective](#413-wrapperspective) | Transforms the source image using the 3x3 matrix. |
+| [4.12. warpAffine](#412-warpaffine) | Transforms the source image using the 2x3 matrix. |
+| [4.13. warpPerspective](#413-warpperspective) | Transforms the source image using the 3x3 matrix. |
 | [4.14. pyrDown](#414-pyrdown) | Downsampling step of the Gaussian pyramid construction. |
 | [4.15. pyrUp](#415-pyrup) | Upsampling step of the Gaussian pyramid construction. |
 | [4.16. FAST](#416-fast) | Detects corners using the FAST algorithm. |
@@ -189,7 +189,7 @@ void GaussianBlur (InputArray src, OutputArray dst, Size ksize, double sigmaX, d
 | borderType<br>(=BORDER_DEFAULT) | optional | Pixel extrapolation method (see BorderTypes in [OpenCV document](https://docs.opencv.org/4.9.0/index.html)) |
 
 ### 4.4.2. Conditions for using DRP
-If the following conditions and apply, OpenCVA execute GaussianBlur process using DRP.
+If the following conditions apply, OpenCVA execute GaussianBlur process using DRP.
 | parameter | range/values | note |
 | --------- | ------------ | ---- |
 | src | width: 16 or more, even<br> height: 16 or more, even<br> channels: 1 - 4<br> bit-depth: 8bit<br> size limit: 4K(3840x2160) | |
@@ -252,17 +252,17 @@ If the following conditions apply, OpenCVA execute erode process using DRP.
 | src | width: 16 or more, even<br> height: 16 or more, even<br> channels: 1 - 4<br> bit-depth: 8bit<br> size limit: 4K(3840x2160) | |
 | kernel | Mat() | 3 x 3 rectangular structuring element |
 | anchor | (-1, -1) | Default value |
-| iterations | 1 - 3840 |
+| iterations | 1 - 3840 | |
 | borderType | BORDER_CONSTANT or<br> BORDER_REPLICATE | |
 | borderValue | morphologyDefaultBorderValue() | Default value |
   
-## 4.7. morphologyEX
+## 4.7. morphologyEx
 
 ### 4.7.1. outline
 Performs advanced morphological transformations.  
 This function uses both “dilate” and “erode” internally.  
 ```
-void cv::morphologyEX (InputArray src, OutputArray dst, int op, InputArray kernel, Point anchor = Point (-1, -1), int iterations = 1, int borderType = BORDER_CONSTANT, const Scalar & borderValue = morphologyDefaultBorderValue() )
+void cv::morphologyEx (InputArray src, OutputArray dst, int op, InputArray kernel, Point anchor = Point (-1, -1), int iterations = 1, int borderType = BORDER_CONSTANT, const Scalar & borderValue = morphologyDefaultBorderValue() )
 ```
 | parameter | required/optional | description |
 | --------- | ----------------- | ----------- |
@@ -276,13 +276,13 @@ void cv::morphologyEX (InputArray src, OutputArray dst, int op, InputArray kerne
 | borderValue<br>(=morphologyDefaultBorderValue()) | optional | Border value (see morphologyDefaultBorderValue() in [OpenCV document](https://docs.opencv.org/4.9.0/index.html))|
 
 ### 4.7.2. Conditions for using DRP
-If the following conditions apply, OpenCVA execute morphologyEX process using DRP.
+If the following conditions apply, OpenCVA execute morphologyEx process using DRP.
 | parameter | range/values | note |
 | --------- | ------------ | ---- |
 | src | width: 16 or more, even<br> height: 16 or more, even<br> channels: 1 - 4<br> bit-depth: 8bit<br> size limit: 4K(3840x2160) | |
 | kernel | Mat() | 3 x 3 rectangular structuring element |
 | anchor | (-1, -1) | Default value |
-| iterations | 1 - 3840 |
+| iterations | 1 - 3840 | |
 | borderType | BORDER_CONSTANT or<br> BORDER_REPLICATE | |
 | borderValue | morphologyDefaultBorderValue() | Default value |
   
@@ -307,7 +307,7 @@ void cv::filter2D (InputArray src, OutputArray dst, int ddepth, InputArray kerne
 If the following conditions apply, OpenCVA execute filter2D process using DRP.
 | parameter | range/values | note |
 | --------- | ------------ | ---- |
-| src | width: 16 or more, even<br> height: 16 or more, even<br> channels: 1 - 4<br> bit-depth: 8bit <br>size limit: 4K(3840x2160) |
+| src | width: 16 or more, even<br> height: 16 or more, even<br> channels: 1 - 4<br> bit-depth: 8bit <br>size limit: 4K(3840x2160) | |
 | ddepth | -1 | The same depth as the input image. |
 | kernel | size: {3,3}<br> depth: CV_32F<br> value: all element values are<br> between -128 and 127 | |
 | anchor | (-1, -1) | Default value |
@@ -331,13 +331,13 @@ void cv::Sobel (InputArray src, OutputArray dst, int ddepth, int dx, int dy, int
 | ksize (=3) | optional | Size of the extended Sobel kernel |
 | scale (=1) | optional | Scale factor |
 | delta (=0) | optional | Value to add to destination image |
-| intborderType<br>(=BORDER_DEFAULT) | optional	Pixel extrapolation method |
+| borderType<br>(=BORDER_DEFAULT) | optional | Pixel extrapolation method |
 
 ### 4.9.2. Conditions for using DRP
 If the following conditions apply, OpenCVA execute sobel process using DRP.
 | parameter | range/values | note |
 | --------- | ------------ | ---- |
-| src | width: 16 or more, even<br> height: 16 or more, even<br> channels: 1 - 4<br> bit-depth: 8bit <br>size limit: 4K(3840x2160) |
+| src | width: 16 or more, even<br> height: 16 or more, even<br> channels: 1 - 4<br> bit-depth: 8bit <br>size limit: 4K(3840x2160) | |
 | ddepth | CV_8U | |
 | dx, dy | “dx = 0, dy = 1” or<br> “dx = 1, dy = 0” | |
 | ksize | 3 | default value |
@@ -357,20 +357,20 @@ void cv::adaptiveThreshold (InputArray src, OutputArray dst, double maxValue, in
 | src | required | Source image |
 | dst | required | Destination image |
 | maxValue | required | Non-zero value assigned to the pixels for which the condition is satisfied |
-| adaptiveMethod | required | Adaptive thresholding algorithm to use (see adaptiveThresholdTypes in [OpenCV document](https://docs.opencv.org/4.9.0/index.html)) |
+| adaptiveMethod | required | Adaptive thresholding algorithm to use (see AdaptiveThresholdTypes in [OpenCV document](https://docs.opencv.org/4.9.0/index.html)) |
 | thresholdType | required | Threshold type (see ThresholdTypes in [OpenCV document](https://docs.opencv.org/4.9.0/index.html)) |
-| blocksize | required | Size of a pixel neighborhood that is used to calculate a threshold value
+| blockSize | required | Size of a pixel neighborhood that is used to calculate a threshold value |
 | C | required | Constant subtracted from the mean |
 
 ### 4.10.2. Conditions for using DRP
 If the following conditions apply, OpenCVA execute adaptiveThreshold process using DRP.
 | parameter | range/values | note |
 | --------- | ------------ | ---- |
-| src | width: 16 or more, even<br> height: 16 or more, even<br> channels: 1<br> bit-depth: 8bit <br>size limit: 4K(3840x2160) |
+| src | width: 16 or more, even<br> height: 16 or more, even<br> channels: 1<br> bit-depth: 8bit <br>size limit: 4K(3840x2160) | |
 | maxValue | 0 - 255 | |
-| adaptiveMethod | ADAPTIVE_THRES_MEAN_C | |
-| thresholdType | THRES_BINARY or<br> THRES_BINARY_INV | |
-| blocksize | 3 - 255, odd | |
+| adaptiveMethod | ADAPTIVE_THRESH_MEAN_C | |
+| thresholdType | THRESH_BINARY or<br> THRESH_BINARY_INV | |
+| blockSize | 3 - 255, odd | |
 | C | 0 - 255 | |
   
 ## 4.11. matchTemplate
@@ -397,15 +397,15 @@ If the following conditions apply, OpenCVA execute matchTemplate process using D
 | --------- | ------------ | ---- |
 | src | width: 16 or more, even<br> height: 16 or more, even<br> channels: 1 - 4<br> bit-depth: 8bit <br>size limit: FHD(1920x1080) | |
 | templ | width: 8 or more, even<br> height: 8 or more, even<br> channels: same value as image<br> bit-depth: same value as image<br> size limit: image size | |
-| method | CV_TM_SQDIFF<br> CV_TM_SQDIFF_NORMED<br> CV_TM_CCORR<br> CV_TM_CCRR_NORMED | |
+| method | CV_TM_SQDIFF<br> CV_TM_SQDIFF_NORMED<br> CV_TM_CCORR<br> CV_TM_CCORR_NORMED | |
 | mask | noArray() | Default value |
   
-## 4.12. wrapAffine
+## 4.12. warpAffine
 
 ### 4.12.1. outline
 An affine transformation to an image.  
 ```
-void cv::warpAffine (InputArray src, OutputArray dst, InputArray M, Size dsize, int flags = INTER_LINEAR, int borderMode = BORDER_CONSTARNT, const Scalar & borderValue = Scalar() )
+void cv::warpAffine (InputArray src, OutputArray dst, InputArray M, Size dsize, int flags = INTER_LINEAR, int borderMode = BORDER_CONSTANT, const Scalar & borderValue = Scalar() )
 ```
 | parameter | required/optional | description |
 | --------- | ----------------- | ----------- |
@@ -414,7 +414,7 @@ void cv::warpAffine (InputArray src, OutputArray dst, InputArray M, Size dsize, 
 | M | required | Transformation matrix (2x3) |
 | dsize | required | Size of destination image |
 | flags<br>(=INTER_LINEAR) | optional | One of the interpolation algorithm methods (see InterpolationFlags in [OpenCV document](https://docs.opencv.org/4.9.0/index.html)) |
-| borderMode<br>(=BORDER_CONSTARNT) | optional | Pixel extrapolation method (see BorderTypes in [OpenCV document](https://docs.opencv.org/4.9.0/index.html)) | 
+| borderMode<br>(=BORDER_CONSTANT) | optional | Pixel extrapolation method (see BorderTypes in [OpenCV document](https://docs.opencv.org/4.9.0/index.html)) | 
 | borderValue<br>(=Scalar() ) | optional | Border value |
 
 ### 4.12.2. Conditions for using DRP
@@ -425,14 +425,14 @@ If the following conditions apply, OpenCVA execute warpAffine process using DRP.
 | M | CV_32F | |	
 | dsize | width: 16 or more, even<br> height: 16 or more, even<br> size limit: 4K(3840x2160) | |
 | flags | INTER_LINEAR | default value |
-| borderMode | BORDER_CONSTARNT | default value |
+| borderMode | BORDER_CONSTANT | default value |
   
-## 4.13. wrapPerspective
+## 4.13. warpPerspective
 
 ### 4.13.1. outline
 A perspective transformation to an image.  
 ```
-void cv::warpPerspective (InputArray src, OutputArray dst, InputArray M, Size dsize, int flags = INTER_LINEAR, int borderMode = BORDER_CONSTARNT, const Scalar & borderValue = Scalar() )
+void cv::warpPerspective (InputArray src, OutputArray dst, InputArray M, Size dsize, int flags = INTER_LINEAR, int borderMode = BORDER_CONSTANT, const Scalar & borderValue = Scalar() )
 ```
 | parameter | required/optional | description |
 | --------- | ----------------- | ----------- |
@@ -441,7 +441,7 @@ void cv::warpPerspective (InputArray src, OutputArray dst, InputArray M, Size ds
 | M | required | Transformation matrix (3x3) |
 | dsize | required | Size of destination image |
 | flags<br>(=INTER_LINEAR) | optional | One of the interpolation algorithm methods (see InterpolationFlags in [OpenCV document](https://docs.opencv.org/4.9.0/index.html)) |
-| borderMode<br>(=BORDER_CONSTARNT) | optional | Pixel extrapolation method (see BorderTypes in [OpenCV document](https://docs.opencv.org/4.9.0/index.html)) | 
+| borderMode<br>(=BORDER_CONSTANT) | optional | Pixel extrapolation method (see BorderTypes in [OpenCV document](https://docs.opencv.org/4.9.0/index.html)) | 
 | borderValue<br>(=Scalar() ) | optional | Border value |
 
 ### 4.13.2. Conditions for using DRP
@@ -452,7 +452,7 @@ If the following conditions apply, OpenCVA execute warpPerspective process using
 | M | CV_32F | |	
 | dsize | width: 16 or more, even<br> height: 16 or more, even<br> size limit: 4K(3840x2160) | |
 | flags | INTER_LINEAR | default value |
-| borderMode | BORDER_CONSTARNT | default value |
+| borderMode | BORDER_CONSTANT | default value |
   
 ## 4.14. pyrDown
 
@@ -466,7 +466,7 @@ void cv::pyrDown (InputArray src, OutputArray dst, const Size & dstsize = Size()
 | src | required | Input image |
 | dst | required | Destination image |
 | dstsize(=Size()) | optional | Destination image size | 
-| intborderType<br>(=BORDER_DEFAULT) | optional | Pixel extrapolation method |
+| borderType<br>(=BORDER_DEFAULT) | optional | Pixel extrapolation method |
 
 ### 4.14.2. Conditions for using DRP
 If the following conditions apply, OpenCVA execute pyrDown process using DRP.
@@ -488,7 +488,7 @@ void cv::pyrUp (InputArray src, OutputArray dst, const Size & dstsize = Size(), 
 | src | required | Source image |
 | dst | required | Destination image |
 | dstsize(=Size()) | optional | Destination image size | 
-| intborderType<br>(=BORDER_DEFAULT) | optional | Pixel extrapolation method |
+| borderType<br>(=BORDER_DEFAULT) | optional | Pixel extrapolation method |
 
 ### 4.15.2. Conditions for using DRP
 If the following conditions apply, OpenCVA execute pyrUp process using DRP.
@@ -504,7 +504,7 @@ If the following conditions apply, OpenCVA execute pyrUp process using DRP.
 ### 4.16.1. outline
 Detects corners using the FAST algorithm.  
 ```
-void cv::Fast (InputArray image, std::vector<KeyPoint> &keypoints, int threshold, bool nonmaxSuppression = true, FastFeatureDetector::DetectorType type)
+void cv::FAST (InputArray image, std::vector<KeyPoint> &keypoints, int threshold, bool nonmaxSuppression = true, FastFeatureDetector::DetectorType type)
 ```
 | parameter | required/optional | description |
 | --------- | ----------------- | ----------- |
@@ -634,9 +634,9 @@ The argument of the API function is the array variable OCA_list[]. See the follo
 | 0 | OCA_FUNC_RESIZE | resize |
 | 2 | OCA_FUNC_CVT_COLOR | cvtColor, cvtColorTwoPlane |
 | 4 | OCA_FUNC_GAUSSIAN | GaussianBlur |
-| 5 | OCA_FUNC_DILATE | dilate, morphologyEX |
-| 6 | OCA_FUNC_ERODE | erode, morphologyEX |
-| 7 | OCA_FUNC_FILTER2D | Filter2D |
+| 5 | OCA_FUNC_DILATE | dilate, morphologyEx |
+| 6 | OCA_FUNC_ERODE | erode, morphologyEx |
+| 7 | OCA_FUNC_FILTER2D | filter2D |
 | 8 | OCA_FUNC_SOBEL | Sobel |
 | 9 | OCA_FUNC_ADAPTIVE_TH | adaptiveThreshold |
 | 10 | OCA_FUNC_MATCH_TEMPLATE | matchTemplate |
@@ -647,11 +647,11 @@ The argument of the API function is the array variable OCA_list[]. See the follo
 | 15 | OCA_FUNC_FAST | FAST |
 | 16 | OCA_FUNC_REMAP | remap |
 | 17 | OCA_FUNC_STEREOSGM | StereoSGBM |
-| Others | (unused) |    
+| Others | (unused) | |    
 
 *note: OCA_list[] table type and size is “unsigned long OCA_list[OCA_LIST_NUM]”.*
 
-Setting the OCA_list[index] to 1 and then executing OCA_Activate(), then the corresponding DRP is enabled. If 0 is set, it is desabled.  
+Setting the OCA_list[index] to 1 and then executing OCA_Activate(), then the corresponding DRP is enabled. If 0 is set, it is disabled.  
 Values other than 0 and 1 are ignored.  
   
 ### [Sample]
