@@ -1,7 +1,7 @@
 # RZ/V2H OpenCV Accelerator
 
 ## Supported Device
-RZ/V2H 
+[RZ/V2H](https://renesas.com/rzv2h) 
 <br>
 
 ## License
@@ -18,7 +18,7 @@ RZ/V2H
 | OpenCV | Open-source Computer Vision library |
 | OpenCVA | OpenCV Accelerator |  
 
-## Related Documents
+## References
 [Renesas RZ/V AI Web](https://renesas-rz.github.io/rzv_ai_sdk/latest/)  
 [RZ/V2H User's Manual: Hardware (R01UH1032)](https://renesas.com/rzv2h)  
 
@@ -47,10 +47,10 @@ If DRP is [enabled](#51-oca_activate) and the parameters of OpenCV meet the [con
 
 The output OpenCVA using DRP is almost identical to output OpenCV using CPU, but not exactly the same. Much of this difference is due to the accuracy of the DRP's arithmetic unit, and some is due to differences in algorithms.
 
-<br><span style="color: red; ">
-**DRP is also used for video decoding function of Video Codec Library, however since DRP is a common HW resource, OpenCVA and video decoding function cannot be used at the same time.  
-For details, please see [Chapter 6](#6-drp-conflict).**
-</span><br>
+**DRP is also used for video decoding function of Video Codec Library, however since DRP is a common HW resource, OpenCVA and video decoding function cannot be used at the same time.**  
+**For details, please see [Chapter 6](#6-drp-conflict).**
+
+<br>
 
 ## 1.3. Restrictions
 None.  
@@ -66,7 +66,13 @@ For details, please see [OpenCV Document](https://docs.opencv.org/4.9.0/index.ht
 You can use OpenCVA same as OpenCV as usual and you do not need to consider of OpenCVA architecture. OpenCVA is automatically executed by DRP as follows if it matches the conditions under which DRP can be used. For the DRP using conditions, see [Chapter 4](#4-opencva-api-specification-and-condition-for-using-drp).  
 OpenCVA can disable DRP, for each function. See [Chapter 5.1](#51-oca_activate) for details.  
 <br>
-![Figure_1](img/Figure_1.png)
+**In case of normal OpenCV**<br>
+<img src=./img/Figure_1(1).png width=800>
+<br>
+<br>
+**In case of OpenCVA**<br>
+<img src=./img/Figure_1(2).png width=800><br>
+Note: One OpenCV function may use other OpenCV functions. For example, "morphologyEx" function uses "dilate" and "erode" functions internally. In this case, if "dilate" and "erode" can use DRP in OpenCVA, then these functions included in "morphologyEx" would also use DRP in OpenCVA. There are other similar cases.
 
 
 # 3. OpenCVA Function List
@@ -377,9 +383,8 @@ If the following conditions apply, OpenCVA execute adaptiveThreshold process usi
 
 ### 4.11.1. outline
 Compares a template against overlapped image regions.  
-<span style="color: red; ">
-**Caution: “matchTemplate” function is very slow in some cases using DRP, depending on the parameters. Please test if the matchTemplate process with DRP performance is enough, using the assumed parameter.**  
-</span>
+**Caution: “matchTemplate” function is very slow in some cases using DRP, depending on the parameters. Please test if the matchTemplate process with DRP performance is enough, using the assumed parameter.**
+
 ```
 void cv::matchTemplate(InputArray image, InputArray templ, OutputArray result, int method, InputArray mask = noArray() )
 ```
@@ -609,23 +614,29 @@ This chapter describes API functions to control OpenCVA.
 
 ## 5.1. OCA_Activate
 
-### [Summary]  
+**[Summary]**
+
 Disable or enable DRP used for OpenCV.
 
-### [Function name]	
+**[Function name]**
+
 OCA_Activate
 
-### [Calling format]
+**[Calling format]**
+
 int OCA_Activate (unsigned long* OCA_list);
 
-### [Arguments]
+**[Arguments]**
+
 OCA_list	: OpenCVA function activation table.
 
-### [Return]
+**[Return]**
+
 0 : OK  
 -1: Error
 
-### [Feature]
+**[Feature]**
+
 Disable or enable DRP used for OpenCV, for each of OpenCV function. By default, all are enabled. If disabled, the OpenCV function execute by CPU.  
 The argument of the API function is the array variable OCA_list[]. See the following table for OCA_list[] index and OpenCV functions.  
   
@@ -654,7 +665,8 @@ The argument of the API function is the array variable OCA_list[]. See the follo
 Setting the OCA_list[index] to 1 and then executing OCA_Activate(), then the corresponding DRP is enabled. If 0 is set, it is disabled.  
 Values other than 0 and 1 are ignored.  
   
-### [Sample]
+**[Sample]**
+
 ```
 unsigned long OCA_list[OCA_LIST_NUM];
 
@@ -671,20 +683,25 @@ OCA_Activate(&OCA_list[0]);
 
 ## 5.2 OCA_ConflictNotification
 
-### [Summary]
+**[Summary]**
+
 Sets the behavior when OpenCVA is executed simultaneously in multi-process or multi-thread.
 
-### [Function name]
+**[Function name]**
+
 OCA_ConflictNotification
 
-### [Calling format]
+**[Calling format]**
+
 void OCA_ConflictNotification (int oca_conflict );
 
-### [Arguments]
+**[Arguments]**
+
 oca_conflict	0: When OpenCVA is executed simultaneously in multi-process or multi-thread, the OpenCV functions will be executed sequentially by DRP.  
 Not 0: When OpenCVA is executed simultaneously in multi-process or multi-thread, the second and subsequent OpenCV functions are executed by CPU.
 
-### [Feature]
+**[Feature]**
+
 Sets the behavior when OpenCVA is executed simultaneously in multi-process or multi-thread. By default, the OpenCV functions will be executed sequentially by DRP.  
 
 # 6. DRP conflict
